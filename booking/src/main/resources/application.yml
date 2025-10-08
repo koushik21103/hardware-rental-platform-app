@@ -1,0 +1,28 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: booking-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/hardware_rental_bookings?createDatabaseIfNotExist=true
+    username: root
+    password: yourpassword
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+hardware:
+  service:
+    url: http://HARDWARE-SERVICE/api/hardware
+
+platform:
+  commission:
+    rate: 0.10
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
