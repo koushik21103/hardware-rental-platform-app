@@ -1,0 +1,71 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # GlobalFilter applies automatically - no need to specify it in routes
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      routes:
+        # Public routes - GlobalFilter handles authentication logic internally
+        - id: user-register
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/api/users/register
+            - Method=POST
+            
+        - id: user-login
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/api/users/login
+            - Method=POST
+            
+        - id: hardware-browse
+          uri: lb://HARDWARE-SERVICE
+          predicates:
+            - Path=/api/hardware/**
+            - Method=GET
+            
+        # Protected routes - GlobalFilter automatically applies
+        - id: user-service
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/api/users/**
+            
+        - id: hardware-manage
+          uri: lb://HARDWARE-SERVICE
+          predicates:
+            - Path=/api/hardware/**
+            - Method=POST,PUT,DELETE
+            
+        - id: booking-service
+          uri: lb://BOOKING-SERVICE
+          predicates:
+            - Path=/api/bookings/**
+            
+        - id: payment-service
+          uri: lb://PAYMENT-SERVICE
+          predicates:
+            - Path=/api/payments/**
+
+jwt:
+  secret: your-256-bit-secret-key-minimum-32-characters-required-for-security
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    com.hardwarerental.gateway: DEBUG
